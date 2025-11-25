@@ -23,9 +23,3 @@ une mini-plateforme de gestion de tournois e-sport / LAN (tournois, équipes, ma
   - Workflow GitHub Actions (`.github/workflows/build-api.yml`) pour builder l’image de l’API.
 - Documentation
   - Docs dans le dossier `docs/` pour t’aider à rédiger ton rapport fil rouge.
-
-Tu peux t’appuyer sur ce squelette pour :
-- faire évoluer l’API (ajout de persistance, matches, résultats),
-- enrichir le front,
-- améliorer les manifests Kubernetes et la CI,
-- documenter l’évolution du projet tout au long du fil rouge.
