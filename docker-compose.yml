@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./app/api
+    container_name: arenahub-api
+    ports:
+      - "8080:8000"
+    environment:
+      - FRONT_ORIGIN=http://localhost:8081
+    restart: unless-stopped
+
+  front:
+    build: ./app/front
+    container_name: arenahub-front
+    ports:
+      - "8081:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: arenahub-db
+    environment:
+      - POSTGRES_USER=arenahub
+      - POSTGRES_PASSWORD=arenahub_pwd
+      - POSTGRES_DB=arenahub
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  db_data:

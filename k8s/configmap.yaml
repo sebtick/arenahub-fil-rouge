@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: arenahub-config
+  namespace: arenahub-recette
+data:
+  APP_ENV: "recette"
+  FRONT_ORIGIN: "http://localhost"

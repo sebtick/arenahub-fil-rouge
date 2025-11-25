@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arenahub-front
+  namespace: arenahub-recette
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: arenahub-front
+  template:
+    metadata:
+      labels:
+        app: arenahub-front
+    spec:
+      containers:
+        - name: front
+          image: arenahub-front:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80

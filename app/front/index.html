@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>ArenaHub – Tournois e-sport</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: #020617;
+        color: #e5e7eb;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .container {
+        max-width: 1200px;
+        width: 100%;
+        padding: 24px;
+      }
+      .card {
+        background: #0b1120;
+        border-radius: 16px;
+        padding: 24px 24px 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      h1 {
+        margin-top: 0;
+        margin-bottom: 4px;
+      }
+      .subtitle {
+        font-size: 0.95rem;
+        color: #9ca3af;
+        margin-bottom: 16px;
+      }
+      .row {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .col {
+        flex: 1 1 260px;
+      }
+      label {
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #1f2937;
+        background: #020617;
+        color: #e5e7eb;
+        margin-bottom: 8px;
+        resize: vertical;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        background: #6366f1;
+        color: #e5e7eb;
+        margin-top: 4px;
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+      }
+      button:hover {
+        background: #4f46e5;
+      }
+      ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      li {
+        padding: 6px 0;
+        border-bottom: 1px solid #111827;
+        font-size: 0.9rem;
+      }
+      li.clickable {
+        cursor: pointer;
+      }
+      li span.badge {
+        font-size: 0.7rem;
+        border-radius: 999px;
+        padding: 2px 8px;
+        background: #1d4ed8;
+        margin-left: 6px;
+      }
+      .small {
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+      pre {
+        background: #020617;
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 0.8rem;
+        border: 1px solid #111827;
+        overflow-x: auto;
+      }
+      .selected {
+        background: #1f2937;
+        border-radius: 8px;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+      .section-title {
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid #1f2937;
+        margin-left: 6px;
+      }
+      .tag-open {
+        background: #04785733;
+        border-color: #047857;
+      }
+      .tag-finished {
+        background: #1d4ed833;
+        border-color: #1d4ed8;
+      }
+      .match-actions {
+        display: inline-flex;
+        gap: 6px;
+        margin-left: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>ArenaHub – Fil rouge</h1>
+        <div class="subtitle">
+          Mini-plateforme de gestion de tournois e-sport (MVP).
+        </div>
+
+        <div class="row">
+          <!-- Colonne création de tournoi -->
+          <div class="col">
+            <h2 class="section-title">Créer un tournoi</h2>
+            <label for="name">Nom du tournoi</label>
+            <input id="name" placeholder="Ex : Tournoi LoL interpromo" />
+
+            <label for="game">Jeu</label>
+            <input id="game" placeholder="Ex : League of Legends" />
+
+            <label for="date">Date (optionnel)</label>
+            <input id="date" placeholder="Ex : 2025-12-01" />
+
+            <label for="format">Format (optionnel)</label>
+            <input id="format" placeholder="Ex : Single Elimination" />
+
+            <button id="create-btn">Créer</button>
+            <div class="small" id="create-status"></div>
+          </div>
+
+          <!-- Colonne tournois + équipes -->
+          <div class="col">
+            <h2 class="section-title">Tournois existants</h2>
+            <ul id="tournaments-list"></ul>
+            <div class="small">
+              Clique sur un tournoi pour le sélectionner et gérer ses équipes /
+              matches.
+            </div>
+
+            <hr style="border-color: #111827; margin: 12px 0" />
+
+            <h2 class="section-title">Équipes du tournoi sélectionné</h2>
+            <div class="small" id="teams-header">
+              Aucun tournoi sélectionné.
+            </div>
+
+            <label for="team-name">Nom de l'équipe</label>
+            <input id="team-name" placeholder="Ex : Les Smurfs de Bronze" />
+
+            <label for="team-players"
+              >Joueurs (un par ligne ou séparés par des virgules)</label
+            >
+            <textarea
+              id="team-players"
+              rows="3"
+              placeholder="Ex :&#10;player1&#10;player2&#10;player3"
+            ></textarea>
+
+            <button id="create-team-btn">Ajouter l'équipe</button>
+            <div class="small" id="team-create-status"></div>
+
+            <ul id="teams-list"></ul>
+          </div>
+
+          <!-- Colonne matches -->
+          <div class="col">
+            <h2 class="section-title">Matches</h2>
+            <div class="small" id="matches-header">
+              Sélectionne un tournoi ayant des équipes pour générer les matches.
+            </div>
+
+            <button id="generate-matches-btn">Générer les matches</button>
+            <div class="small" id="matches-status"></div>
+
+            <ul id="matches-list"></ul>
+          </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 20px; margin-bottom: 8px">
+          Debug / API
+        </h2>
+        <pre id="debug">Initialisation…</pre>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = window.API_URL || "http://localhost:8080";
+
+      let selectedTournamentId = null;
+      let selectedTournamentLabel = null;
+
+      async function fetchJSON(path, options) {
+        const res = await fetch(API_URL + path, {
+          headers: { "Content-Type": "application/json" },
+          ...options,
+        });
+        if (!res.ok) {
+          const text = await res.text().catch(() => "");
+          throw new Error(
+            res.status + " " + res.statusText + (text ? " – " + text : "")
+          );
+        }
+        return res.json();
+      }
+
+      // --- Tournois ---
+
+      async function refreshTournaments() {
+        const debug = document.getElementById("debug");
+        const list = document.getElementById("tournaments-list");
+        list.innerHTML = "";
+        try {
+          const data = await fetchJSON("/tournaments");
+          if (!data.length) {
+            list.innerHTML = "<li>Aucun tournoi pour le moment.</li>";
+          } else {
+            for (const t of data) {
+              const li = document.createElement("li");
+              li.dataset.id = t.id;
+              li.classList.add("clickable");
+              li.textContent = t.name + " (" + t.game + ")";
+              const badge = document.createElement("span");
+              badge.className = "badge";
+              badge.textContent = t.format;
+              li.appendChild(badge);
+
+              li.addEventListener("click", () => {
+                selectTournament(t.id, t.name, t.game);
+              });
+
+              if (t.id === selectedTournamentId) {
+                li.classList.add("selected");
+              }
+
+              list.appendChild(li);
+            }
+          }
+          debug.textContent =
+            "GET /tournaments →\n" + JSON.stringify(data, null, 2);
+        } catch (e) {
+          debug.textContent = "Erreur lors du chargement des tournois : " + e;
+        }
+      }
+
+      function selectTournament(id, name, game) {
+        selectedTournamentId = id;
+        selectedTournamentLabel = name + " (" + game + ")";
+        document.getElementById("teams-header").textContent =
+          "Tournoi sélectionné : " + selectedTournamentLabel;
+        document.getElementById("matches-header").textContent =
+          "Matches pour : " + selectedTournamentLabel;
+        document.getElementById("team-create-status").textContent = "";
+        document.getElementById("matches-status").textContent = "";
+
+        // mettre à jour le style sélectionné
+        const lis = document.querySelectorAll("#tournaments-list li");
+        lis.forEach((li) => {
+          li.classList.toggle("selected", li.dataset.id === id);
+        });
+
+        refreshTeams();
+        refreshMatches();
+      }
+
+      // --- Équipes ---
+
+      async function refreshTeams() {
+        const debug = document.getElementById("debug");
+        const list = document.getElementById("teams-list");
+        list.innerHTML = "";
+
+        if (!selectedTournamentId) {
+          list.innerHTML =
+            "<li>Sélectionne un tournoi pour voir ses équipes.</li>";
+          return;
+        }
+
+        try {
+          const data = await fetchJSON(
+            `/tournaments/${selectedTournamentId}/teams`
+          );
+          if (!data.length) {
+            list.innerHTML = "<li>Aucune équipe pour ce tournoi.</li>";
+          } else {
+            for (const team of data) {
+              const li = document.createElement("li");
+              li.textContent = team.name + " – " + team.players.join(", ");
+              list.appendChild(li);
+            }
+          }
+          debug.textContent =
+            `GET /tournaments/${selectedTournamentId}/teams →\n` +
+            JSON.stringify(data, null, 2);
+        } catch (e) {
+          list.innerHTML = "<li>Erreur lors du chargement des équipes.</li>";
+          debug.textContent = "Erreur GET /tournaments/{id}/teams : " + e;
+        }
+      }
+
+      // --- Matches ---
+
+      function formatMatchStatus(match) {
+        const span = document.createElement("span");
+        span.classList.add("tag");
+        if (match.status === "finished") {
+          span.classList.add("tag-finished");
+          span.textContent = "terminé";
+        } else {
+          span.classList.add("tag-open");
+          span.textContent = "en attente";
+        }
+        return span;
+      }
+      async function refreshMatches() {
+        const debug = document.getElementById("debug");
+        const list = document.getElementById("matches-list");
+        list.innerHTML = "";
+
+        if (!selectedTournamentId) {
+          list.innerHTML =
+            "<li>Sélectionne un tournoi pour voir ses matches.</li>";
+          return;
+        }
+
+        try {
+          const data = await fetchJSON(
+            `/tournaments/${selectedTournamentId}/matches`
+          );
+          if (!data.length) {
+            list.innerHTML = "<li>Aucun match généré pour ce tournoi.</li>";
+          } else {
+            for (const m of data) {
+              const li = document.createElement("li");
+
+              const label = document.createElement("span");
+              const score =
+                m.score1 !== null && m.score2 !== null
+                  ? ` – score : ${m.score1} - ${m.score2}`
+                  : " – score : à renseigner";
+              label.textContent = `${m.team1_name} vs ${m.team2_name}${score}`;
+              li.appendChild(label);
+
+              li.appendChild(formatMatchStatus(m));
+
+              const actions = document.createElement("span");
+              actions.className = "match-actions";
+
+              const btnResult = document.createElement("button");
+              btnResult.textContent = "Résultat";
+              btnResult.style.padding = "3px 8px";
+              btnResult.style.fontSize = "0.75rem";
+              btnResult.addEventListener("click", () => {
+                updateMatchResult(m.id);
+              });
+
+              actions.appendChild(btnResult);
+              li.appendChild(actions);
+
+              list.appendChild(li);
+            }
+          }
+          debug.textContent =
+            `GET /tournaments/${selectedTournamentId}/matches →\n` +
+            JSON.stringify(data, null, 2);
+        } catch (e) {
+          list.innerHTML = "<li>Erreur lors du chargement des matches.</li>";
+          debug.textContent = "Erreur GET /tournaments/{id}/matches : " + e;
+        }
+      }
+
+      async function generateMatches() {
+        const status = document.getElementById("matches-status");
+        const debug = document.getElementById("debug");
+
+        if (!selectedTournamentId) {
+          status.textContent = "Sélectionne d'abord un tournoi.";
+          return;
+        }
+
+        status.textContent = "Génération des matches…";
+
+        try {
+          const data = await fetchJSON(
+            `/tournaments/${selectedTournamentId}/generate-matches`,
+            { method: "POST", body: JSON.stringify({}) }
+          );
+          status.textContent = "Matches générés.";
+          debug.textContent =
+            `POST /tournaments/${selectedTournamentId}/generate-matches →\n` +
+            JSON.stringify(data, null, 2);
+          await refreshMatches();
+        } catch (e) {
+          status.textContent = "Erreur lors de la génération des matches.";
+          debug.textContent =
+            "Erreur POST /tournaments/{id}/generate-matches : " + e;
+        }
+      }
+
+      async function updateMatchResult(matchId) {
+        const status = document.getElementById("matches-status");
+        const debug = document.getElementById("debug");
+
+        const s1 = prompt("Score de l'équipe 1 ?");
+        if (s1 === null) return;
+        const s2 = prompt("Score de l'équipe 2 ?");
+        if (s2 === null) return;
+
+        const score1 = Number(s1);
+        const score2 = Number(s2);
+        if (Number.isNaN(score1) || Number.isNaN(score2)) {
+          alert("Scores invalides.");
+          return;
+        }
+
+        status.textContent = "Mise à jour du score…";
+
+        try {
+          const payload = { score1, score2 };
+          const data = await fetchJSON(`/matches/${matchId}/result`, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          status.textContent = "Résultat enregistré.";
+          debug.textContent =
+            `POST /matches/${matchId}/result →\n` +
+            JSON.stringify(data, null, 2);
+          await refreshMatches();
+        } catch (e) {
+          status.textContent = "Erreur lors de l'enregistrement du résultat.";
+          debug.textContent = "Erreur POST /matches/{id}/result : " + e;
+        }
+      }
+
+      async function init() {
+        const debug = document.getElementById("debug");
+        debug.textContent = "Appel de /health… (" + API_URL + ")";
+        try {
+          const health = await fetchJSON("/health");
+          debug.textContent =
+            "GET /health →\n" + JSON.stringify(health, null, 2);
+        } catch (e) {
+          debug.textContent =
+            "Impossible d'appeler /health : " +
+            e +
+            "\nVérifie que l'API est démarrée.";
+        }
+        await refreshTournaments();
+      }
+
+      // --- Événements boutons ---
+
+      document
+        .getElementById("create-btn")
+        .addEventListener("click", async () => {
+          const name = document.getElementById("name").value.trim();
+          const game = document.getElementById("game").value.trim();
+          const date = document.getElementById("date").value.trim();
+          const format = document.getElementById("format").value.trim();
+          const status = document.getElementById("create-status");
+          const debug = document.getElementById("debug");
+
+          if (!name || !game) {
+            status.textContent = "Nom et jeu sont obligatoires.";
+            return;
+          }
+
+          status.textContent = "Création en cours…";
+          try {
+            const payload = { name, game };
+            if (date) payload.date = date;
+            if (format) payload.format = format;
+            const created = await fetchJSON("/tournaments", {
+              method: "POST",
+              body: JSON.stringify(payload),
+            });
+            status.textContent = "Tournoi créé avec succès.";
+            debug.textContent =
+              "POST /tournaments →\n" + JSON.stringify(created, null, 2);
+            document.getElementById("name").value = "";
+            document.getElementById("game").value = "";
+            document.getElementById("date").value = "";
+            document.getElementById("format").value = "";
+            await refreshTournaments();
+          } catch (e) {
+            status.textContent = "Erreur lors de la création.";
+            debug.textContent = "Erreur POST /tournaments : " + e;
+          }
+        });
+
+      document
+        .getElementById("create-team-btn")
+        .addEventListener("click", async () => {
+          const name = document.getElementById("team-name").value.trim();
+          const playersRaw = document
+            .getElementById("team-players")
+            .value.trim();
+          const status = document.getElementById("team-create-status");
+          const debug = document.getElementById("debug");
+
+          if (!selectedTournamentId) {
+            status.textContent = "Sélectionne d'abord un tournoi.";
+            return;
+          }
+          if (!name) {
+            status.textContent = "Le nom de l'équipe est obligatoire.";
+            return;
+          }
+          if (!playersRaw) {
+            status.textContent = "Ajoute au moins un joueur.";
+            return;
+          }
+
+          const players = playersRaw
+            .split(/[\n,]+/)
+            .map((p) => p.trim())
+            .filter((p) => p.length > 0);
+
+          status.textContent = "Création de l'équipe…";
+
+          try {
+            const payload = { name, players };
+            const created = await fetchJSON(
+              `/tournaments/${selectedTournamentId}/teams`,
+              { method: "POST", body: JSON.stringify(payload) }
+            );
+            status.textContent = "Équipe créée avec succès.";
+            debug.textContent =
+              `POST /tournaments/${selectedTournamentId}/teams →\n` +
+              JSON.stringify(created, null, 2);
+            document.getElementById("team-name").value = "";
+            document.getElementById("team-players").value = "";
+            await refreshTeams();
+          } catch (e) {
+            status.textContent = "Erreur lors de la création de l'équipe.";
+            debug.textContent = "Erreur POST /tournaments/{id}/teams : " + e;
+          }
+        });
+
+      document
+        .getElementById("generate-matches-btn")
+        .addEventListener("click", generateMatches);
+
+      init();
+    </script>
+  </body>
+</html>

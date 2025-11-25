@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: arenahub-api
+  namespace: arenahub-recette
+spec:
+  selector:
+    app: arenahub-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
